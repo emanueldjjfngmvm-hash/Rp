@@ -1,1 +1,43 @@
+name: Build Sonic Mania Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar arquivos do repositorio
+        uses: actions/checkout@v4
+
+      - name: Extrair RSDKv5.zip
+        run: |
+          mkdir -p RSDKv5_extraido
+          unzip -q RSDKv5.zip -d RSDKv5_extraido
+
+      - name: Baixar estrutura Android e codigo do jogo prontos
+        run: |
+          git clone --recursive https://github.com projeto_android
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Android SDK e NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Compilar .so e gerar APK
+        working-directory: projeto_android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Enviar APK pronto para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: SonicMania-Android-APK
+          path: projeto_android/android/app/build/outputs/apk/debug/*.apk
 
